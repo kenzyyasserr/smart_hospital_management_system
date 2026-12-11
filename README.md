@@ -117,3 +117,5 @@ final_project/
 | Behavioral | State | `AppointmentState` and its 6 implementations |
 | Behavioral | Observer | `EventPublisher`, `AppListener` |
 | Behavioral (bonus) | Template Method | `BasePanel` |
+
+![models](image.png)
