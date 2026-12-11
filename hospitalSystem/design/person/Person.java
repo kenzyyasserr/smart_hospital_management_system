@@ -1,5 +1,6 @@
-package design;
+package design.person;
 
+import design.Entity;
 import java.time.LocalDate;
 
 public abstract class Person extends Entity{
