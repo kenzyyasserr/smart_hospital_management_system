@@ -1,4 +1,4 @@
-package hospitalSystem.design.person;
+package design.person;
 
 import design.person.SystemUser;
 
