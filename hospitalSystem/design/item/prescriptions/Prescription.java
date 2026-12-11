@@ -1,1 +1,1 @@
-package hospitalSystem.design.item.prescriptions;
+package design.item.prescriptions;
