@@ -32,9 +32,4 @@ public class Payment extends Entity {
     public LocalDate getDate() { 
         return date; 
     }
-
-    @Override
-    public String toCsv() {
-        return id + "," + invoiceId + "," + amount + "," + method + "," + date;
-    }
 }

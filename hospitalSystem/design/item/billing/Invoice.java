@@ -94,8 +94,4 @@ public class Invoice extends Entity {
         payments.add(p); 
     }
 
-    @Override
-    public String toCsv() {
-        return id + "," + patientId + "," + consultationId + "," + date + "," + discountPercent;
-    }
 }

@@ -34,9 +34,4 @@ public class InvoiceItem extends Entity {
     public double getSubtotal() { 
         return quantity * unitPrice; 
     }
-
-    @Override
-    public String toCsv() {
-        return id + "," + invoiceId + "," + description + "," + quantity + "," + unitPrice;
-    }
 }

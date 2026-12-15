@@ -1,5 +1,4 @@
 package design.item.prescriptions;
-import design.item.prescriptions.PrescriptionItemStatus;
 import design.Entity;
 
 public class PrescriptionItem extends Entity {
@@ -11,26 +10,47 @@ public class PrescriptionItem extends Entity {
     private String instructions;
     private int quantity;
     private int dispensedQuantity;
-    private PrescriptionItemStatus status = PrescriptionItemStatus.PENDING;
+    private PrescriptionItemStatus status;
     private String rejectionReason;
 
+    // new item
     public PrescriptionItem(int id, int prescriptionId, int medicationId,
                             String dosage, String frequency, String duration,
                             String instructions, int quantity) {
+        this(id, prescriptionId, medicationId, dosage, frequency, duration,
+            instructions, quantity, 0, PrescriptionItemStatus.PENDING, null);
+    }
+
+    // used when loading from the file
+    public PrescriptionItem(int id, int prescriptionId, int medicationId,
+                            String dosage, String frequency, String duration,
+                            String instructions, int quantity,
+                            int dispensedQuantity, PrescriptionItemStatus status,
+                            String rejectionReason) {
         super(id);
         if (dosage == null || dosage.isBlank() || frequency == null || frequency.isBlank()
                 || duration == null || duration.isBlank())
             throw new IllegalArgumentException("Dosage, frequency and duration are required");
         if (quantity <= 0) throw new IllegalArgumentException("Quantity must be positive");
+        if (dispensedQuantity < 0 || dispensedQuantity > quantity)
+            throw new IllegalArgumentException("Invalid dispensed quantity");
         this.prescriptionId = prescriptionId;
         this.medicationId = medicationId;
         this.dosage = dosage;
         this.frequency = frequency;
         this.duration = duration;
-        this.instructions = instructions;
+        this.instructions = (instructions == null) ? "" : instructions;
         this.quantity = quantity;
+        this.dispensedQuantity = dispensedQuantity;
+        this.status = status;
+        this.rejectionReason = rejectionReason;
     }
 
+    public int getPrescriptionId() { return prescriptionId; }
+    public String getDosage() { return dosage; }
+    public String getFrequency() { return frequency; }
+    public String getDuration() { return duration; }
+    public String getInstructions() { return instructions; }
     public int getMedicationId() { return medicationId; }
     public int getQuantity() { return quantity; }
     public int getDispensedQuantity() { return dispensedQuantity; }
@@ -62,10 +82,4 @@ public class PrescriptionItem extends Entity {
         status = PrescriptionItemStatus.REJECTED;
     }
 
-    @Override
-    public String toCsv() {
-        return id + "," + prescriptionId + "," + medicationId + "," + dosage + ","
-             + frequency + "," + duration + "," + instructions + "," + quantity + ","
-             + dispensedQuantity + "," + status + "," + (rejectionReason == null ? "" : rejectionReason);
-    }
 }

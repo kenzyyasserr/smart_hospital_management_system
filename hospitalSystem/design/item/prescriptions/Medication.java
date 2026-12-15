@@ -40,10 +40,8 @@ public class Medication extends Entity {
         if (!hasStock(qty)) throw new IllegalArgumentException("Insufficient stock");
         stockQuantity -= qty;
     }
-
-    @Override
-    public String toCsv() {
-        return id + "," + name + "," + strength + "," + form + ","
-             + unitPrice + "," + stockQuantity + "," + reorderLevel;
-    }
+    public String getStrength() { return strength; }
+    public String getForm() { return form; }
+    public double getUnitPrice() { return unitPrice; }
+    public int getReorderLevel() { return reorderLevel; }
 }

@@ -31,9 +31,7 @@ public class Prescription extends Entity {
     public boolean isPending() {
         return items.stream().anyMatch(PrescriptionItem::isPending);
     }
-
-    @Override
-    public String toCsv() {
-        return id + "," + patientId + "," + doctorId + "," + consultationId + "," + date;
-    }
+    public int getDoctorId() { return doctorId; }
+    public int getConsultationId() { return consultationId; }
+    public LocalDate getDate() { return date; }
 }
