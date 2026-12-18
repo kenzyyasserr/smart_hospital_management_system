@@ -63,15 +63,15 @@ public class InvoiceFileHandler {
 
     // ---------- invoice ----------
     private String invoiceToLine(Invoice i) {
-        return i.getId() + "," + i.getPatientId() + "," + i.getConsultationId() + ","
-                + i.getDate() + "," + i.getDiscountPercent();
+    return i.getId() + "," + i.getPatientId() + "," + i.getConsultationId() + ","
+            + i.getType() + "," + i.getDate() + "," + i.getDiscountPercent();
     }
 
     private Invoice invoiceFromLine(String line) {
         String[] p = line.split(",", -1);
         return new Invoice(
                 Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]),
-                LocalDate.parse(p[3]), Double.parseDouble(p[4]));
+                InvoiceType.valueOf(p[3]), LocalDate.parse(p[4]), Double.parseDouble(p[5]));
     }
 
     // ---------- invoice item ----------

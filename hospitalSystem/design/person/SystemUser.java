@@ -1,7 +1,5 @@
 package design.person;
 
-import design.Role;
-
 public abstract class SystemUser extends Person {
     private String username;
     private String password;

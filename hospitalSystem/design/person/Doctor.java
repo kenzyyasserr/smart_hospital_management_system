@@ -1,7 +1,6 @@
 package design.person;
 
 import java.time.LocalTime;
-import design.Role;
 public class Doctor extends SystemUser{
     private int departmentId;
     private String specialty;
@@ -74,7 +73,7 @@ public class Doctor extends SystemUser{
         return !time.isBefore(workStart)
             && !time.plusMinutes(appointmentMinutes).isAfter(workEnd);
     }
-    
+
     @Override
     public Role getRole() { return Role.DOCTOR; }
 }

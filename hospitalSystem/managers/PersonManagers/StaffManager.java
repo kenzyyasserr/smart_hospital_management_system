@@ -1,6 +1,5 @@
 package managers.PersonManagers;
 
-import design.Role;
 import design.person.*;
 import fileHandling.PersonFileHandlers.StaffFileHandler;
 import managers.EntityManager;

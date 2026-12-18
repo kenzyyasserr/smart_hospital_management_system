@@ -53,7 +53,26 @@ public class InvoiceManager extends EntityManager<Invoice> {
         return result;
     }
 
+    public List<Invoice> getInvoicesByConsultation(int consultationId) {
+        List<Invoice> result = new ArrayList<>();
+        for (Invoice invoice : items) {
+            if (invoice.getConsultationId() == consultationId) result.add(invoice);
+        }
+        return result;
+    }
+
+    // stops a consultation (or its medication) being billed twice
+    public boolean hasInvoice(int consultationId, InvoiceType type) {
+        for (Invoice invoice : items) {
+            if (invoice.getConsultationId() == consultationId && invoice.getType() == type) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // call after adding a payment or changing the discount
+    @Override
     public void save() {
         fileHandler.saveInvoices(items);
     }

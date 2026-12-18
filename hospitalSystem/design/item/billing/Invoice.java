@@ -12,17 +12,25 @@ public class Invoice extends Entity {
     private double discountPercent; 
     private List<InvoiceItem> items = new ArrayList<>();
     private List<Payment> payments = new ArrayList<>();
+    private InvoiceType type;
 
-    public Invoice(int id, int patientId, int consultationId, LocalDate date, double discountPercent) {
+    public Invoice(int id, int patientId, int consultationId, InvoiceType type,
+                LocalDate date, double discountPercent) {
         super(id);
+        if (type == null) throw new IllegalArgumentException("Invoice type required");
         this.patientId = patientId;
         this.consultationId = consultationId;
+        this.type = type;
         this.date = date;
         setDiscountPercent(discountPercent);
     }
+
     //*****getters and setters*****
     public int getPatientId() { 
         return patientId; 
+    }
+    public InvoiceType getType() { 
+        return type; 
     }
     public int getConsultationId() {
         return consultationId; 

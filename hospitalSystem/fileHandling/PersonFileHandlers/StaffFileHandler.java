@@ -1,6 +1,5 @@
 package fileHandling.PersonFileHandlers;
 
-import design.Role;
 import design.person.*;
 import java.util.ArrayList;
 import java.util.List;

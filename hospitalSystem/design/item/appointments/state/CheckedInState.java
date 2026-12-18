@@ -7,4 +7,5 @@ public class CheckedInState extends AppointmentState {
 
     @Override public void start(Appointment a)  { a.setState(new InProgressState()); }
     @Override public void cancel(Appointment a) { a.setState(new CancelledState()); }
+    @Override public void markNoShow(Appointment a) { a.setState(new NoShowState()); }
 }
