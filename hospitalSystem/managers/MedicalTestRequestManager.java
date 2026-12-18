@@ -4,13 +4,12 @@ import fileHandling.MedicalTestRequestFileHandler;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MedicalTestRequestManager {
+public class MedicalTestRequestManager extends EntityManager<MedicalTestRequest>{
     private static MedicalTestRequestManager instance;
     private final MedicalTestRequestFileHandler fileHandler = new MedicalTestRequestFileHandler();
-    private final List<MedicalTestRequest> requests = new ArrayList<>();
 
     private MedicalTestRequestManager() {
-        requests.addAll(fileHandler.loadRequests());
+        items.addAll(fileHandler.loadRequests());
     }
 
     public static MedicalTestRequestManager getInstance() {
@@ -18,44 +17,27 @@ public class MedicalTestRequestManager {
         return instance;
     }
 
-    public int nextId() {
-        int max = 0;
-        for (MedicalTestRequest r : requests) {
-            if (r.getId() > max) max = r.getId();
-        }
-        return max + 1;
-    }
 
     public void addRequest(MedicalTestRequest request) {
         if (request == null) throw new IllegalArgumentException("Test request required");
-        if (getRequestById(request.getId()) != null)
+        if (getById(request.getId()) != null)
             throw new IllegalArgumentException("Test request ID already exists");
-        requests.add(request);
+        items.add(request);
         save();
-    }
-
-    public MedicalTestRequest getRequestById(int id) {
-        for (MedicalTestRequest r : requests) {
-            if (r.getId() == id) return r;
-        }
-        return null;
-    }
-
-    public List<MedicalTestRequest> getAllRequests() {
-        return List.copyOf(requests);
     }
 
     // all the tests requested during one consultation
     public List<MedicalTestRequest> getRequestsByConsultation(int consultationId) {
         List<MedicalTestRequest> result = new ArrayList<>();
-        for (MedicalTestRequest r : requests) {
+        for (MedicalTestRequest r : items) {
             if (r.getConsultationId() == consultationId) result.add(r);
         }
         return result;
     }
 
     // call after cancel()
+    @Override
     public void save() {
-        fileHandler.saveRequests(requests);
+        fileHandler.saveRequests(items);
     }
 }

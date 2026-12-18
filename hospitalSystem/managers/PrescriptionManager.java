@@ -5,13 +5,12 @@ import fileHandling.PrescriptionFileHandler;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PrescriptionManager {
+public class PrescriptionManager extends EntityManager<Prescription>{
     private static PrescriptionManager instance;
     private final PrescriptionFileHandler fileHandler = new PrescriptionFileHandler();
-    private final List<Prescription> prescriptions = new ArrayList<>();
 
     private PrescriptionManager() {
-        prescriptions.addAll(fileHandler.loadPrescriptions());
+        items.addAll(fileHandler.loadPrescriptions());
     }
 
     public static PrescriptionManager getInstance() {
@@ -19,18 +18,10 @@ public class PrescriptionManager {
         return instance;
     }
 
-    public int nextId() {
-        int max = 0;
-        for (Prescription p : prescriptions) {
-            if (p.getId() > max) max = p.getId();
-        }
-        return max + 1;
-    }
-
     // items have their own ids too
     public int nextItemId() {
         int max = 0;
-        for (Prescription p : prescriptions) {
+        for (Prescription p : items) {
             for (PrescriptionItem item : p.getItems()) {
                 if (item.getId() > max) max = item.getId();
             }
@@ -40,26 +31,15 @@ public class PrescriptionManager {
 
     public void addPrescription(Prescription prescription) {
         if (prescription == null) throw new IllegalArgumentException("Prescription required");
-        if (getPrescriptionById(prescription.getId()) != null)
+        if (getById(prescription.getId()) != null)
             throw new IllegalArgumentException("Prescription ID already exists");
-        prescriptions.add(prescription);
+        items.add(prescription);
         save();
-    }
-
-    public Prescription getPrescriptionById(int id) {
-        for (Prescription prescription : prescriptions) {
-            if (prescription.getId() == id) return prescription;
-        }
-        return null;
-    }
-
-    public List<Prescription> getAllPrescriptions() {
-        return List.copyOf(prescriptions);
     }
 
     public List<Prescription> getPendingPrescriptions() {
         List<Prescription> pending = new ArrayList<>();
-        for (Prescription prescription : prescriptions) {
+        for (Prescription prescription : items) {
             if (prescription.isPending()) pending.add(prescription);
         }
         return pending;
@@ -67,7 +47,7 @@ public class PrescriptionManager {
 
     public List<Prescription> getPrescriptionsByPatient(int patientId) {
         List<Prescription> result = new ArrayList<>();
-        for (Prescription prescription : prescriptions) {
+        for (Prescription prescription : items) {
             if (prescription.getPatientId() == patientId) result.add(prescription);
         }
         return result;
@@ -75,14 +55,15 @@ public class PrescriptionManager {
 
     public List<Prescription> getPrescriptionsByConsultation(int consultationId) {
         List<Prescription> result = new ArrayList<>();
-        for (Prescription prescription : prescriptions) {
+        for (Prescription prescription : items) {
             if (prescription.getConsultationId() == consultationId) result.add(prescription);
         }
         return result;
     }
 
     // call after adding items, dispensing, rejecting...
+    @Override
     public void save() {
-        fileHandler.savePrescriptions(prescriptions);
+        fileHandler.savePrescriptions(items);
     }
 }

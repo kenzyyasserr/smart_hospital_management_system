@@ -1,42 +1,36 @@
 package design.person;
 
 import design.Entity;
-import java.time.LocalDate;
 
-public abstract class Person extends Entity{
-    protected String name;
-    protected String phone;
-    protected LocalDate dateOfBirth;
-    
+public abstract class Person extends Entity {
+    private String name;
+    private String phone;
+
     public Person(int id, String name, String phone) {
         super(id);
-        this.name = name;
-        this.phone = phone;
+        setName(name);
+        setPhone(phone);
     }
 
-    public String getName(){
-        return name;
+    public String getName() { return name; }
+    public String getPhone() { return phone; }
+
+    public void setName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        this.name = name.trim();
     }
 
-    public void setName(String name){
-        this.name = name;
+    public void setPhone(String phone) {
+        if (phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException("Phone is required");
+        }
+        this.phone = phone.trim();
     }
 
-    public String getPhone(){
-        return phone;
+    // turns null into "" and removes extra spaces
+    protected static String text(String s) {
+        return (s == null) ? "" : s.trim();
     }
-
-    public void setPhone(String phone){
-        this.phone = phone;
-    }
-
-    public LocalDate getDateOfBirth(){
-        return dateOfBirth;
-    }
-
-    public void getDateOfBirth(LocalDate dateOfBirth){
-        this.dateOfBirth = dateOfBirth;
-    }
-
-
 }

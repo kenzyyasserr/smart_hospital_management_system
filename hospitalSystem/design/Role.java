@@ -1,0 +1,5 @@
+package design;
+
+public enum Role {
+    ADMINISTRATOR, RECEPTIONIST, DOCTOR, PHARMACIST, ACCOUNTANT
+}

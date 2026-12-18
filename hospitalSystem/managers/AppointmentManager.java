@@ -7,13 +7,12 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AppointmentManager {
+public class AppointmentManager extends EntityManager<Appointment>{
     private static AppointmentManager instance;
     private final AppointmentFileHandler fileHandler = new AppointmentFileHandler();
-    private final List<Appointment> appointments = new ArrayList<>();
 
     private AppointmentManager() {
-        appointments.addAll(fileHandler.loadAppointments());
+        items.addAll(fileHandler.loadAppointments());
     }
 
     public static AppointmentManager getInstance() {
@@ -21,36 +20,17 @@ public class AppointmentManager {
         return instance;
     }
 
-    public int nextId() {
-        int max = 0;
-        for (Appointment a : appointments) {
-            if (a.getId() > max) max = a.getId();
-        }
-        return max + 1;
-    }
-
     public void addAppointment(Appointment appointment) {
         if (appointment == null) throw new IllegalArgumentException("Appointment required");
-        if (getAppointmentById(appointment.getId()) != null)
+        if (getById(appointment.getId()) != null)
             throw new IllegalArgumentException("Appointment ID already exists");
-        appointments.add(appointment);
+        items.add(appointment);
         save();
-    }
-
-    public Appointment getAppointmentById(int id) {
-        for (Appointment a : appointments) {
-            if (a.getId() == id) return a;
-        }
-        return null;
-    }
-
-    public List<Appointment> getAllAppointments() {
-        return sorted(appointments);
     }
 
     public List<Appointment> getAppointmentsByPatient(int patientId) {
         List<Appointment> result = new ArrayList<>();
-        for (Appointment a : appointments) {
+        for (Appointment a : items) {
             if (a.getPatientId() == patientId) result.add(a);
         }
         return sorted(result);
@@ -58,7 +38,7 @@ public class AppointmentManager {
 
     public List<Appointment> getAppointmentsByDoctor(int doctorId) {
         List<Appointment> result = new ArrayList<>();
-        for (Appointment a : appointments) {
+        for (Appointment a : items) {
             if (a.getDoctorId() == doctorId) result.add(a);
         }
         return sorted(result);
@@ -72,7 +52,7 @@ public class AppointmentManager {
     // weekly schedule: pass the first and last day of the week
     public List<Appointment> getAppointmentsBetween(LocalDate from, LocalDate to) {
         List<Appointment> result = new ArrayList<>();
-        for (Appointment a : appointments) {
+        for (Appointment a : items) {
             if (!a.getDate().isBefore(from) && !a.getDate().isAfter(to)) {
                 result.add(a);
             }
@@ -83,7 +63,7 @@ public class AppointmentManager {
     // one doctor's schedule for one day
     public List<Appointment> getAppointmentsByDoctorAndDate(int doctorId, LocalDate date) {
         List<Appointment> result = new ArrayList<>();
-        for (Appointment a : appointments) {
+        for (Appointment a : items) {
             if (a.getDoctorId() == doctorId && a.getDate().equals(date)) {
                 result.add(a);
             }
@@ -94,7 +74,7 @@ public class AppointmentManager {
     // true if the doctor already has an active appointment at that time
     // (cancelled / completed / no-show ones don't block the slot)
     public boolean isSlotTaken(int doctorId, LocalDate date, LocalTime time) {
-        for (Appointment a : appointments) {
+        for (Appointment a : items) {
             if (a.getDoctorId() == doctorId && a.getDate().equals(date)
                     && a.getTime().equals(time) && a.isActive()) {
                 return true;
@@ -104,8 +84,9 @@ public class AppointmentManager {
     }
 
     // call after checkIn / start / complete / cancel / markNoShow / reschedule
+    @Override
     public void save() {
-        fileHandler.saveAppointments(appointments);
+        fileHandler.saveAppointments(items);
     }
 
     // returns a copy ordered by date, then time (earliest first)
