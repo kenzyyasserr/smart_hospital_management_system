@@ -1,4 +1,6 @@
 package design.item.consultations;
+import exception.HospitalException;
+import exception.ValidationException;
 import design.Entity;
 import java.time.LocalDateTime;
 
@@ -23,13 +25,13 @@ public class MedicalTestRequest extends Entity {
         super(id);
 
         if (consultationId <= 0) {
-            throw new IllegalArgumentException("Consultation is required");
+            throw new ValidationException("Consultation is required");
         }
         if (testName == null || testName.isBlank()) {
-            throw new IllegalArgumentException("Test name is required");
+            throw new ValidationException("Test name is required");
         }
         if (requestedAt == null) {
-            throw new IllegalArgumentException("Date is required");
+            throw new ValidationException("Date is required");
         }
 
         this.consultationId = consultationId;
@@ -47,7 +49,7 @@ public class MedicalTestRequest extends Entity {
 
     public void cancel() {
         if (status == MedicalTestStatus.CANCELLED) {
-            throw new IllegalStateException("Test is already cancelled");
+            throw new HospitalException("Test is already cancelled");
         }
         status = MedicalTestStatus.CANCELLED;
     }

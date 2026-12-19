@@ -1,5 +1,7 @@
 
 package design.item.prescriptions;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.Entity;
 
@@ -15,9 +17,9 @@ public class Medication extends Entity {
     public Medication(int id, String name, String strength, String form,
                       double unitPrice, int stockQuantity, int reorderLevel) {
         super(id);
-        if (name == null || name.isBlank()) throw new IllegalArgumentException("Name required");
+        if (name == null || name.isBlank()) throw new ValidationException("Name required");
         if (unitPrice < 0 || stockQuantity < 0 || reorderLevel < 0)
-            throw new IllegalArgumentException("Values cannot be negative");
+            throw new ValidationException("Values cannot be negative");
         this.name = name;
         this.strength = strength;
         this.form = form;
@@ -32,12 +34,12 @@ public class Medication extends Entity {
     public boolean isLowStock() { return stockQuantity <= reorderLevel; }
 
     public void restock(int qty) {
-        if (qty <= 0) throw new IllegalArgumentException("Quantity must be positive");
+        if (qty <= 0) throw new ValidationException("Quantity must be positive");
         stockQuantity += qty;
     }
 
     public void removeStock(int qty) {
-        if (!hasStock(qty)) throw new IllegalArgumentException("Insufficient stock");
+        if (!hasStock(qty)) throw new HospitalException("Insufficient stock");
         stockQuantity -= qty;
     }
     public String getStrength() { return strength; }

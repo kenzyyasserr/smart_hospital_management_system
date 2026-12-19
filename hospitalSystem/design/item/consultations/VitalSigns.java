@@ -1,4 +1,5 @@
 package design.item.consultations;
+import exception.ValidationException;
 
 public class VitalSigns {
     private final double temperature;
@@ -11,7 +12,7 @@ public class VitalSigns {
                       int systolic, int diastolic) {
         if (temperature <= 0 || pulse <= 0 || respiratoryRate <= 0
                 || systolic <= 0 || diastolic <= 0) {
-            throw new IllegalArgumentException("Vital signs must be positive numbers");
+            throw new ValidationException("Vital signs must be positive numbers");
         }
         this.temperature = temperature;
         this.pulse = pulse;

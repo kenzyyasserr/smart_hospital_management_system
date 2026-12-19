@@ -1,4 +1,5 @@
 package fileHandling.PersonFileHandlers;
+import exception.PersistenceException;
 
 import design.person.*;
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ public class StaffFileHandler {
     public List<SystemUser> loadStaff() {
         List<SystemUser> result = new ArrayList<>();
         for (String line : FileHandler.readLines(FILE)) {
-            if (!line.isBlank()) result.add(fromLine(line));
+            if (!line.isBlank()) result.add(FileHandler.parse(FILE, line, this::fromLine));
         }
         return result;
     }
@@ -42,7 +43,7 @@ public class StaffFileHandler {
             case RECEPTIONIST  -> new Receptionist(id, name, phone, username, password);
             case PHARMACIST    -> new Pharmacist(id, name, phone, username, password);
             case ACCOUNTANT    -> new Accountant(id, name, phone, username, password);
-            default -> throw new IllegalArgumentException("Unexpected role in staff file: " + role);
+            default -> throw new PersistenceException("Unexpected role in staff file: " + role);
         };
     }
 }

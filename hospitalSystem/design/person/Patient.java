@@ -1,4 +1,5 @@
 package design.person;
+import exception.ValidationException;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -33,7 +34,7 @@ public class Patient extends Person {
 
     public void setDateOfBirth(LocalDate dateOfBirth) {
         if (dateOfBirth == null || dateOfBirth.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("Invalid date of birth");
+            throw new ValidationException("Invalid date of birth");
         }
         this.dateOfBirth = dateOfBirth;
     }

@@ -9,7 +9,7 @@ public class MedicationFileHandler {
     public List<Medication> loadMedications() {
         List<Medication> result = new ArrayList<>();
         for (String line : FileHandler.readLines(FILE)) {
-            if (!line.isBlank()) result.add(fromLine(line));
+            if (!line.isBlank()) result.add(FileHandler.parse(FILE, line, this::fromLine));
         }
         return result;
     }

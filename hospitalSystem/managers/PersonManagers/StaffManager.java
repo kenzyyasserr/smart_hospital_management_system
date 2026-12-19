@@ -1,4 +1,6 @@
 package managers.PersonManagers;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.person.*;
 import fileHandling.PersonFileHandlers.StaffFileHandler;
@@ -27,15 +29,14 @@ public class StaffManager extends  EntityManager<SystemUser>{
 
 
     public void addStaff(SystemUser user) {
-        if (user == null) throw new IllegalArgumentException("User required");
+        if (user == null) throw new ValidationException("User required");
         if (user.getRole() == Role.DOCTOR)
-            throw new IllegalArgumentException("Doctors are added through DoctorManager");
+            throw new ValidationException("Doctors are added through DoctorManager");
         if (getById(user.getId()) != null)
-            throw new IllegalArgumentException("Staff ID already exists");
+            throw new HospitalException("Staff ID already exists");
         if (getStaffByUsername(user.getUsername()) != null)
-            throw new IllegalArgumentException("Username already taken");
-        items.add(user);
-        save();
+            throw new ValidationException("Username already taken");
+        addAndSave(user);
     }
 
     public SystemUser getStaffByUsername(String username) {

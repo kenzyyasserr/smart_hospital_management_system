@@ -1,4 +1,5 @@
 package services;
+import exception.HospitalException;
 
 import design.item.appointments.Appointment;
 import design.item.billing.Invoice;
@@ -61,7 +62,7 @@ public class PatientService {
 
     private Patient get(int id) {
         Patient patient = patients.getById(id);
-        if (patient == null) throw new IllegalArgumentException("Patient not found");
+        if (patient == null) throw new HospitalException("Patient not found");
         return patient;
     }
     

@@ -1,4 +1,6 @@
 package design.item.consultations;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.Entity;
 import java.time.LocalDateTime;
@@ -29,10 +31,10 @@ public class Consultation extends Entity {
         super(id);
 
         if (patientId <= 0 || doctorId <= 0) {
-            throw new IllegalArgumentException("Patient and doctor are required");
+            throw new ValidationException("Patient and doctor are required");
         }
         if (dateTime == null) {
-            throw new IllegalArgumentException("Date is required");
+            throw new ValidationException("Date is required");
         }
 
         this.patientId = patientId;
@@ -81,17 +83,17 @@ public class Consultation extends Entity {
     public void complete() {
         checkInProgress();
         if (symptoms.isBlank()) {
-            throw new IllegalStateException("Record the symptoms first");
+            throw new HospitalException("Record the symptoms first");
         }
         if (diagnosis.isBlank()) {
-            throw new IllegalStateException("Record the diagnosis first");
+            throw new HospitalException("Record the diagnosis first");
         }
         status = ConsultationStatus.COMPLETED;
     }
 
     private void checkInProgress() {
         if (status == ConsultationStatus.COMPLETED) {
-            throw new IllegalStateException("This consultation is already completed");
+            throw new HospitalException("This consultation is already completed");
         }
     }
 }

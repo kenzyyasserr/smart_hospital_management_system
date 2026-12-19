@@ -1,4 +1,6 @@
 package services;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.item.billing.*;
 import design.item.consultations.*;
@@ -16,11 +18,11 @@ public class BillingService implements BillingOperations{
     // "generate invoices for consultations"
     public Invoice createConsultationInvoice(int consultationId, double discountPercent) {
         Consultation consultation = consultations.getById(consultationId);
-        if (consultation == null) throw new IllegalArgumentException("Consultation not found");
+        if (consultation == null) throw new HospitalException("Consultation not found");
         if (consultation.getStatus() != ConsultationStatus.COMPLETED)
-            throw new IllegalStateException("The consultation is not completed yet");
+            throw new HospitalException("The consultation is not completed yet");
         if (invoices.hasInvoice(consultationId, InvoiceType.CONSULTATION))
-            throw new IllegalStateException("This consultation is already billed");
+            throw new HospitalException("This consultation is already billed");
 
         Doctor doctor = doctors.getById(consultation.getDoctorId());
 
@@ -38,7 +40,7 @@ public class BillingService implements BillingOperations{
     public Invoice createServiceInvoice(int consultationId, String description,
                                         int quantity, double price) {
         Consultation consultation = consultations.getById(consultationId);
-        if (consultation == null) throw new IllegalArgumentException("Consultation not found");
+        if (consultation == null) throw new HospitalException("Consultation not found");
 
         Invoice invoice = new InvoiceBuilder(invoices.nextId(), invoices.nextItemId(),
                 consultation.getPatientId(), consultationId, InvoiceType.SERVICE)
@@ -53,7 +55,7 @@ public class BillingService implements BillingOperations{
     public void recordPayment(int invoiceId, double amount, String method) {
         Invoice invoice = getInvoice(invoiceId);
         if (method == null || method.isBlank())
-            throw new IllegalArgumentException("Payment method is required");
+            throw new ValidationException("Payment method is required");
 
         Payment payment = new Payment(invoices.nextPaymentId(), invoiceId,
                 amount, method.trim(), LocalDate.now());
@@ -76,7 +78,7 @@ public class BillingService implements BillingOperations{
 
     private Invoice getInvoice(int id) {
         Invoice invoice = invoices.getById(id);
-        if (invoice == null) throw new IllegalArgumentException("Invoice not found");
+        if (invoice == null) throw new HospitalException("Invoice not found");
         return invoice;
     }
 }

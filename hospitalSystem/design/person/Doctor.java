@@ -1,4 +1,5 @@
 package design.person;
+import exception.ValidationException;
 
 import java.time.LocalTime;
 public class Doctor extends SystemUser{
@@ -40,7 +41,7 @@ public class Doctor extends SystemUser{
     public boolean isActive() { return active; }
 
     public void setDepartmentId(int departmentId) {
-        if (departmentId <= 0) throw new IllegalArgumentException("Department is required");
+        if (departmentId <= 0) throw new ValidationException("Department is required");
         this.departmentId = departmentId;
     }
 
@@ -48,19 +49,19 @@ public class Doctor extends SystemUser{
 
     public void setWorkingHours(LocalTime start, LocalTime end) {
         if (start == null || end == null || !start.isBefore(end)) {
-            throw new IllegalArgumentException("Working hours are invalid");
+            throw new ValidationException("Working hours are invalid");
         }
         this.workStart = start;
         this.workEnd = end;
     }
 
     public void setAppointmentMinutes(int minutes) {
-        if (minutes <= 0) throw new IllegalArgumentException("Appointment length must be positive");
+        if (minutes <= 0) throw new ValidationException("Appointment length must be positive");
         this.appointmentMinutes = minutes;
     }
 
     public void setConsultationFee(double fee) {
-        if (fee < 0) throw new IllegalArgumentException("Fee cannot be negative");
+        if (fee < 0) throw new ValidationException("Fee cannot be negative");
         this.consultationFee = fee;
     }
 

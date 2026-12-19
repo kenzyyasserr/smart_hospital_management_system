@@ -1,4 +1,6 @@
 package managers;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.item.prescriptions.*;
 import fileHandling.MedicationFileHandler;
@@ -18,11 +20,10 @@ public class MedicationManager extends EntityManager<Medication>{
     }
 
     public void addMedication(Medication medication) {
-        if (medication == null) throw new IllegalArgumentException("Medication required");
+        if (medication == null) throw new ValidationException("Medication required");
         if (getById(medication.getId()) != null)
-            throw new IllegalArgumentException("Medication ID already exists");
-        items.add(medication);
-        save();
+            throw new HospitalException("Medication ID already exists");
+        addAndSave(medication);
     }
 
     // call after restock / removeStock / any change

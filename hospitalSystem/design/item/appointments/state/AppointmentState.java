@@ -1,4 +1,6 @@
 package design.item.appointments.state;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.item.appointments.Appointment;
 import design.item.appointments.AppointmentStatus;
@@ -14,7 +16,7 @@ public abstract class AppointmentState {
             case COMPLETED:   return new CompletedState();
             case CANCELLED:   return new CancelledState();
             case NO_SHOW:     return new NoShowState();
-            default: throw new IllegalArgumentException("Unknown status: " + status);
+            default: throw new ValidationException("Unknown status: " + status);
         }
     }
 
@@ -29,7 +31,7 @@ public abstract class AppointmentState {
     public void reschedule(Appointment a)  { refuse("rescheduled"); }
 
     private void refuse(String action) {
-        throw new IllegalStateException(
+        throw new HospitalException(
                 "An appointment that is " + getStatus() + " cannot be " + action);
     }
 }

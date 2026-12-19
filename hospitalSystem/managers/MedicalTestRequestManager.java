@@ -1,4 +1,6 @@
 package managers;
+import exception.HospitalException;
+import exception.ValidationException;
 import design.item.consultations.*;
 import fileHandling.MedicalTestRequestFileHandler;
 import java.util.ArrayList;
@@ -19,11 +21,10 @@ public class MedicalTestRequestManager extends EntityManager<MedicalTestRequest>
 
 
     public void addRequest(MedicalTestRequest request) {
-        if (request == null) throw new IllegalArgumentException("Test request required");
+        if (request == null) throw new ValidationException("Test request required");
         if (getById(request.getId()) != null)
-            throw new IllegalArgumentException("Test request ID already exists");
-        items.add(request);
-        save();
+            throw new HospitalException("Test request ID already exists");
+        addAndSave(request);
     }
 
     // all the tests requested during one consultation

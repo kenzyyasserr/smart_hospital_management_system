@@ -1,4 +1,5 @@
 package design.item.prescriptions;
+import exception.ValidationException;
 import design.Entity;
 
 import java.time.LocalDate;
@@ -13,7 +14,7 @@ public class Prescription extends Entity {
 
     public Prescription(int id, int patientId, int doctorId, int consultationId, LocalDate date) {
         super(id);
-        if (date == null) throw new IllegalArgumentException("Date required");
+        if (date == null) throw new ValidationException("Date required");
         this.patientId = patientId;
         this.doctorId = doctorId;
         this.consultationId = consultationId;
@@ -24,7 +25,7 @@ public class Prescription extends Entity {
     public List<PrescriptionItem> getItems() { return List.copyOf(items); }
 
     public void addItem(PrescriptionItem item) {
-        if (item == null) throw new IllegalArgumentException("Item required");
+        if (item == null) throw new ValidationException("Item required");
         items.add(item);
     }
 

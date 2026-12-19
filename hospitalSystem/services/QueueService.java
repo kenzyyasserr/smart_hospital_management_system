@@ -1,4 +1,5 @@
 package services;
+import exception.HospitalException;
 
 import design.queue.QueueEntry;
 import design.item.appointments.Appointment;
@@ -15,9 +16,9 @@ public class QueueService {
     // "check patients in when they arrive" + "assign queue tokens"
     public QueueEntry checkIn(int appointmentId, boolean priority) {
         Appointment appointment = appointments.getById(appointmentId);
-        if (appointment == null) throw new IllegalArgumentException("Appointment not found");
+        if (appointment == null) throw new HospitalException("Appointment not found");
         if (!appointment.getDate().equals(LocalDate.now()))
-            throw new IllegalStateException("Only today's appointments can be checked in");
+            throw new HospitalException("Only today's appointments can be checked in");
 
         appointment.checkIn();   // throws if the appointment is not BOOKED
 
@@ -43,7 +44,7 @@ public class QueueService {
     // "allow doctors to call the next patient" (priority first)
     public QueueEntry callNext(int doctorId) {
         List<QueueEntry> waiting = queue.getWaitingByDoctor(doctorId);
-        if (waiting.isEmpty()) throw new IllegalStateException("No patients are waiting");
+        if (waiting.isEmpty()) throw new HospitalException("No patients are waiting");
 
         QueueEntry next = waiting.get(0);
         next.call();
@@ -54,7 +55,7 @@ public class QueueService {
     // "handle patients who do not respond when called"
     public void markNoResponse(int entryId) {
         QueueEntry entry = queue.getById(entryId);
-        if (entry == null) throw new IllegalArgumentException("Queue entry not found");
+        if (entry == null) throw new HospitalException("Queue entry not found");
 
         entry.markNoResponse();
         Appointment appointment = appointments.getById(entry.getAppointmentId());

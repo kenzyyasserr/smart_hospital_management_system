@@ -1,4 +1,6 @@
 package managers.PersonManagers;
+import exception.HospitalException;
+import exception.ValidationException;
 import design.person.Doctor;
 import fileHandling.PersonFileHandlers.DoctorFileHandler;
 import managers.EntityManager;
@@ -21,11 +23,10 @@ public class DoctorManager extends EntityManager<Doctor>{
 
 
     public void addDoctor(Doctor doctor) {
-        if (doctor == null) throw new IllegalArgumentException("Doctor required");
+        if (doctor == null) throw new ValidationException("Doctor required");
         if (getById(doctor.getId()) != null)
-            throw new IllegalArgumentException("Doctor ID already exists");
-        items.add(doctor);
-        save();
+            throw new HospitalException("Doctor ID already exists");
+        addAndSave(doctor);
     }
 
     public List<Doctor> getActiveDoctors() {

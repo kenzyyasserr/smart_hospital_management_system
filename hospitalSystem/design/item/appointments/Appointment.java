@@ -1,4 +1,5 @@
 package design.item.appointments;
+import exception.ValidationException;
 import design.Entity;
 import design.item.appointments.state.*;
 import java.time.LocalDate;
@@ -23,10 +24,10 @@ public class Appointment extends Entity {
         super(id);
 
         if (patientId <= 0 || doctorId <= 0) {
-            throw new IllegalArgumentException("Patient and doctor are required");
+            throw new ValidationException("Patient and doctor are required");
         }
         if (date == null || time == null) {
-            throw new IllegalArgumentException("Date and time are required");
+            throw new ValidationException("Date and time are required");
         }
 
         this.patientId = patientId;
@@ -60,7 +61,7 @@ public class Appointment extends Entity {
 
     public void reschedule(LocalDate newDate, LocalTime newTime) {
         if (newDate == null || newTime == null) {
-            throw new IllegalArgumentException("Date and time are required");
+            throw new ValidationException("Date and time are required");
         }
         state.reschedule(this);   // throws if not allowed
         this.date = newDate;

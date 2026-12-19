@@ -1,4 +1,5 @@
 package services;
+import exception.HospitalException;
 
 import design.queue.*;
 import design.item.appointments.Appointment;
@@ -20,11 +21,11 @@ public class AppointmentService {
     // ---------- booking ----------
     public Appointment book(int patientId, int doctorId, LocalDate date, LocalTime time) {
         if (patients.getById(patientId) == null)
-            throw new IllegalArgumentException("Patient not found");
+            throw new HospitalException("Patient not found");
 
         // the list already leaves out past times, times outside working hours and taken slots
         if (!getAvailableSlots(doctorId, date).contains(time))
-            throw new IllegalArgumentException("That time is not available for this doctor");
+            throw new HospitalException("That time is not available for this doctor");
 
         Appointment appointment = new Appointment(appointments.nextId(), patientId, doctorId, date, time);
         appointments.addAppointment(appointment);
@@ -34,14 +35,14 @@ public class AppointmentService {
     // "with a doctor or department": picks the first doctor in the department who is free
     public Appointment bookByDepartment(int patientId, int departmentId, LocalDate date, LocalTime time) {
         if (departments.getById(departmentId) == null)
-            throw new IllegalArgumentException("Department not found");
+            throw new HospitalException("Department not found");
 
         for (Doctor doctor : doctors.getActiveDoctorsByDepartment(departmentId)) {
             if (getAvailableSlots(doctor.getId(), date).contains(time)) {
                 return book(patientId, doctor.getId(), date, time);
             }
         }
-        throw new IllegalArgumentException("No doctor in this department is free at that time");
+        throw new HospitalException("No doctor in this department is free at that time");
     }
 
     // ---------- slots ----------
@@ -78,7 +79,7 @@ public class AppointmentService {
         Appointment appointment = get(appointmentId);
 
         if (!getAvailableSlots(appointment.getDoctorId(), newDate).contains(newTime))
-            throw new IllegalArgumentException("That time is not available for this doctor");
+            throw new HospitalException("That time is not available for this doctor");
 
         appointment.reschedule(newDate, newTime);   // the state decides if it is allowed
         appointments.save();
@@ -130,14 +131,14 @@ public class AppointmentService {
     // ---------- helpers ----------
     private Appointment get(int id) {
         Appointment appointment = appointments.getById(id);
-        if (appointment == null) throw new IllegalArgumentException("Appointment not found");
+        if (appointment == null) throw new HospitalException("Appointment not found");
         return appointment;
     }
 
     private Doctor getActiveDoctor(int doctorId) {
         Doctor doctor = doctors.getById(doctorId);
-        if (doctor == null) throw new IllegalArgumentException("Doctor not found");
-        if (!doctor.isActive()) throw new IllegalStateException("This doctor is not active");
+        if (doctor == null) throw new HospitalException("Doctor not found");
+        if (!doctor.isActive()) throw new HospitalException("This doctor is not active");
         return doctor;
     }
 }

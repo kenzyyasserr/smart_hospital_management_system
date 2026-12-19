@@ -1,4 +1,5 @@
 package design.item.billing;
+import exception.ValidationException;
 
 import design.Entity;
 
@@ -11,7 +12,7 @@ public class InvoiceItem extends Entity {
     public InvoiceItem(int id, int invoiceId, String description, int quantity, double unitPrice) {
         super(id);
         if (quantity<=0 || unitPrice<0) {
-            throw new IllegalArgumentException("Invalid quantity or price");
+            throw new ValidationException("Invalid quantity or price");
         }
         this.invoiceId = invoiceId;
         this.description = description;

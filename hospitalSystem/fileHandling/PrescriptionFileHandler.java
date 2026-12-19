@@ -12,13 +12,13 @@ public class PrescriptionFileHandler {
         // 1. load the prescriptions
         List<Prescription> result = new ArrayList<>();
         for (String line : FileHandler.readLines(FILE)) {
-            if (!line.isBlank()) result.add(prescriptionFromLine(line));
+            if (!line.isBlank()) result.add(FileHandler.parse(FILE, line, this::prescriptionFromLine));
         }
 
         // 2. load the items and attach each one to its prescription
         for (String line : FileHandler.readLines(ITEMS_FILE)) {
             if (line.isBlank()) continue;
-            PrescriptionItem item = itemFromLine(line);
+            PrescriptionItem item = FileHandler.parse(ITEMS_FILE, line, this::itemFromLine);
             Prescription owner = findPrescription(result, item.getPrescriptionId());
             if (owner != null) owner.addItem(item);
         }

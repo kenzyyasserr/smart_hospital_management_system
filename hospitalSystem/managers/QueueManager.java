@@ -1,4 +1,6 @@
 package managers;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.queue.*;
 import fileHandling.QueueFileHandler;
@@ -20,11 +22,10 @@ public class QueueManager extends EntityManager<QueueEntry> {
     }
 
     public void addEntry(QueueEntry entry) {
-        if (entry == null) throw new IllegalArgumentException("Queue entry required");
+        if (entry == null) throw new ValidationException("Queue entry required");
         if (getById(entry.getId()) != null)
-            throw new IllegalArgumentException("Queue entry ID already exists");
-        items.add(entry);
-        save();
+            throw new HospitalException("Queue entry ID already exists");
+        addAndSave(entry);
     }
 
     public QueueEntry getByAppointment(int appointmentId) {

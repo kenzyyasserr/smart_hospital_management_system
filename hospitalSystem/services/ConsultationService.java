@@ -1,4 +1,5 @@
 package services;
+import exception.HospitalException;
 
 import design.queue.*;
 import managers.PersonManagers.*;
@@ -23,7 +24,7 @@ public class ConsultationService {
     // "view previous diagnoses and prescriptions"
     public List<Consultation> getPreviousConsultations(int patientId) {
         if (patients.getById(patientId) == null)
-            throw new IllegalArgumentException("Patient not found");
+            throw new HospitalException("Patient not found");
         return consultations.getConsultationsByPatient(patientId);
     }
 
@@ -39,11 +40,11 @@ public class ConsultationService {
     // the patient must have been called from the queue first
     public Consultation start(int appointmentId) {
         Appointment appointment = appointments.getById(appointmentId);
-        if (appointment == null) throw new IllegalArgumentException("Appointment not found");
+        if (appointment == null) throw new HospitalException("Appointment not found");
 
         QueueEntry entry = queue.getByAppointment(appointmentId);
         if (entry == null || entry.getStatus() != QueueStatus.CALLED)
-            throw new IllegalStateException("This patient has not been called yet");
+            throw new HospitalException("This patient has not been called yet");
 
         appointment.start();          // CHECKED_IN -> IN_PROGRESS
         entry.startConsultation();
@@ -80,7 +81,7 @@ public class ConsultationService {
 
     public void cancelTest(int requestId) {
         MedicalTestRequest request = tests.getById(requestId);
-        if (request == null) throw new IllegalArgumentException("Test request not found");
+        if (request == null) throw new HospitalException("Test request not found");
         getOpen(request.getConsultationId());
         request.cancel();
         tests.save();
@@ -102,11 +103,11 @@ public class ConsultationService {
                                             String dosage, String frequency, String duration,
                                             String instructions, int quantity) {
         Prescription prescription = prescriptions.getById(prescriptionId);
-        if (prescription == null) throw new IllegalArgumentException("Prescription not found");
+        if (prescription == null) throw new HospitalException("Prescription not found");
         getOpen(prescription.getConsultationId());
 
         if (medications.getById(medicationId) == null)
-            throw new IllegalArgumentException("Medication not found");
+            throw new HospitalException("Medication not found");
 
         prescription.addItem(new PrescriptionItem(prescriptions.nextItemId(), prescriptionId,
                 medicationId, dosage, frequency, duration, instructions, quantity));
@@ -132,9 +133,9 @@ public class ConsultationService {
     // finds the consultation and makes sure it is still open
     private Consultation getOpen(int consultationId) {
         Consultation consultation = consultations.getById(consultationId);
-        if (consultation == null) throw new IllegalArgumentException("Consultation not found");
+        if (consultation == null) throw new HospitalException("Consultation not found");
         if (consultation.getStatus() == ConsultationStatus.COMPLETED)
-            throw new IllegalStateException("This consultation is already completed");
+            throw new HospitalException("This consultation is already completed");
         return consultation;
     }
 }

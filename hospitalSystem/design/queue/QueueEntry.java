@@ -1,4 +1,6 @@
 package design.queue;
+import exception.HospitalException;
+import exception.ValidationException;
 import design.Entity;
 import java.time.LocalDateTime;
 
@@ -24,10 +26,10 @@ public class QueueEntry extends Entity {
                       QueueStatus status) {
         super(id);
         if (patientId <= 0 || doctorId <= 0 || appointmentId <= 0) {
-            throw new IllegalArgumentException("Patient, doctor and appointment are required");
+            throw new ValidationException("Patient, doctor and appointment are required");
         }
-        if (token <= 0) throw new IllegalArgumentException("Invalid token");
-        if (checkInTime == null) throw new IllegalArgumentException("Check-in time is required");
+        if (token <= 0) throw new ValidationException("Invalid token");
+        if (checkInTime == null) throw new ValidationException("Check-in time is required");
 
         this.patientId = patientId;
         this.doctorId = doctorId;
@@ -58,14 +60,14 @@ public class QueueEntry extends Entity {
 
     public void cancel() {
         if (status != QueueStatus.WAITING && status != QueueStatus.CALLED) {
-            throw new IllegalStateException("A patient who is " + status + " cannot be cancelled");
+            throw new HospitalException("A patient who is " + status + " cannot be cancelled");
         }
         status = QueueStatus.CANCELLED;
     }
 
     private void require(QueueStatus expected, String action) {
         if (status != expected) {
-            throw new IllegalStateException("A patient who is " + status + " cannot be " + action);
+            throw new HospitalException("A patient who is " + status + " cannot be " + action);
         }
     }
 }

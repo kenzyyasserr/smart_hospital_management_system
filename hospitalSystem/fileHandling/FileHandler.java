@@ -1,12 +1,13 @@
 package fileHandling;
+import exception.PersistenceException;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public class FileHandler {
 
@@ -19,7 +20,7 @@ public class FileHandler {
         try {
             return Files.readAllLines(path);
         } catch (IOException e) {
-            throw new UncheckedIOException("Could not read " + filePath, e);
+            throw new PersistenceException("Could not read " + filePath, e);
         }
     }
 
@@ -35,7 +36,17 @@ public class FileHandler {
             Files.write(temp, lines);
             Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            throw new UncheckedIOException("Could not write " + filePath, e);
+            throw new PersistenceException("Could not write " + filePath, e);
+        }
+    }
+
+    // turns one saved line into an object; a damaged line becomes a clear PersistenceException
+    // instead of a NumberFormatException / DateTimeParseException deep inside a manager
+    public static <T> T parse(String filePath, String line, Function<String, T> parser) {
+        try {
+            return parser.apply(line);
+        } catch (RuntimeException e) {
+            throw new PersistenceException("The file " + filePath + " is damaged near: \"" + line + "\"", e);
         }
     }
 

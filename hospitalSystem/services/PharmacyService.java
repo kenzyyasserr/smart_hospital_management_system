@@ -1,4 +1,6 @@
 package services;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.item.billing.*;
 import design.item.prescriptions.*;
@@ -38,18 +40,18 @@ public class PharmacyService {
     public Invoice dispense(int prescriptionId, List<DispenseRequest> requests) {
         Prescription prescription = getPrescription(prescriptionId);
         if (requests == null || requests.isEmpty())
-            throw new IllegalArgumentException("Nothing to dispense");
+            throw new ValidationException("Nothing to dispense");
 
         // 1. check everything first, so a mistake in line 3 doesn't leave lines 1 and 2 half done
         for (DispenseRequest r : requests) {
             PrescriptionItem item = findItem(prescription, r.itemId);
             Medication medication = medications.getById(item.getMedicationId());
 
-            if (!item.isPending()) throw new IllegalStateException("An item is already closed");
+            if (!item.isPending()) throw new HospitalException("An item is already closed");
             if (r.quantity <= 0 || r.quantity > item.getRemainingQuantity())
-                throw new IllegalArgumentException("Invalid quantity for " + medication.getName());
+                throw new ValidationException("Invalid quantity for " + medication.getName());
             if (!medication.hasStock(r.quantity))
-                throw new IllegalArgumentException("Not enough stock of " + medication.getName());
+                throw new HospitalException("Not enough stock of " + medication.getName());
         }
 
         // 2. do it, and write the invoice lines as we go
@@ -91,7 +93,7 @@ public class PharmacyService {
 
     public void restock(int medicationId, int quantity) {
         Medication medication = medications.getById(medicationId);
-        if (medication == null) throw new IllegalArgumentException("Medication not found");
+        if (medication == null) throw new HospitalException("Medication not found");
         medication.restock(quantity);
         medications.save();
     }
@@ -118,7 +120,7 @@ public class PharmacyService {
     // ---------- helpers ----------
     private Prescription getPrescription(int id) {
         Prescription prescription = prescriptions.getById(id);
-        if (prescription == null) throw new IllegalArgumentException("Prescription not found");
+        if (prescription == null) throw new HospitalException("Prescription not found");
         return prescription;
     }
 
@@ -126,6 +128,6 @@ public class PharmacyService {
         for (PrescriptionItem item : prescription.getItems()) {
             if (item.getId() == itemId) return item;
         }
-        throw new IllegalArgumentException("Item not found in this prescription");
+        throw new HospitalException("Item not found in this prescription");
     }
 }

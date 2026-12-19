@@ -14,13 +14,13 @@ public class InvoiceFileHandler {
         // 1. load the invoices
         List<Invoice> result = new ArrayList<>();
         for (String line : FileHandler.readLines(FILE)) {
-            if (!line.isBlank()) result.add(invoiceFromLine(line));
+            if (!line.isBlank()) result.add(FileHandler.parse(FILE, line, this::invoiceFromLine));
         }
 
         // 2. load the items and attach each one to its invoice
         for (String line : FileHandler.readLines(ITEMS_FILE)) {
             if (line.isBlank()) continue;
-            InvoiceItem item = itemFromLine(line);
+            InvoiceItem item = FileHandler.parse(ITEMS_FILE, line, this::itemFromLine);
             Invoice owner = findInvoice(result, item.getInvoiceId());
             if (owner != null) owner.addItem(item);
         }
@@ -28,7 +28,7 @@ public class InvoiceFileHandler {
         // 3. load the payments and attach each one to its invoice
         for (String line : FileHandler.readLines(PAYMENTS_FILE)) {
             if (line.isBlank()) continue;
-            Payment payment = paymentFromLine(line);
+            Payment payment = FileHandler.parse(PAYMENTS_FILE, line, this::paymentFromLine);
             Invoice owner = findInvoice(result, payment.getInvoiceId());
             if (owner != null) owner.loadPayment(payment);   // skips the "already paid" checks
         }

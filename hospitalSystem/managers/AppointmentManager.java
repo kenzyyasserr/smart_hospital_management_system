@@ -1,4 +1,6 @@
 package managers;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.item.appointments.*;
 import fileHandling.AppointmentFileHandler;
@@ -21,11 +23,10 @@ public class AppointmentManager extends EntityManager<Appointment>{
     }
 
     public void addAppointment(Appointment appointment) {
-        if (appointment == null) throw new IllegalArgumentException("Appointment required");
+        if (appointment == null) throw new ValidationException("Appointment required");
         if (getById(appointment.getId()) != null)
-            throw new IllegalArgumentException("Appointment ID already exists");
-        items.add(appointment);
-        save();
+            throw new HospitalException("Appointment ID already exists");
+        addAndSave(appointment);
     }
 
     public List<Appointment> getAppointmentsByPatient(int patientId) {

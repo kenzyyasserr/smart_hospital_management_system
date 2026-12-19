@@ -1,4 +1,6 @@
 package services;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.department.Department;
 import design.item.appointments.Appointment;
@@ -24,7 +26,7 @@ public class DoctorService {
                             int appointmentMinutes, double consultationFee) {
         getDepartment(departmentId);   // the department must exist
         if (users.isUsernameTaken(username)) {
-            throw new IllegalArgumentException("Username already taken");
+            throw new ValidationException("Username already taken");
         }
 
         Doctor doctor = new Doctor(doctors.nextId(), name, phone, username, password,
@@ -54,10 +56,10 @@ public class DoctorService {
         Doctor doctor = get(doctorId);
 
         if (start == null || end == null || !start.isBefore(end)) {
-            throw new IllegalArgumentException("Working hours are invalid");
+            throw new ValidationException("Working hours are invalid");
         }
         if (minutes <= 0) {
-            throw new IllegalArgumentException("Appointment length must be positive");
+            throw new ValidationException("Appointment length must be positive");
         }
 
         int outside = 0;
@@ -68,7 +70,7 @@ public class DoctorService {
             if (!fits) outside++;
         }
         if (outside > 0) {
-            throw new IllegalStateException(outside + " upcoming appointment(s) would fall "
+            throw new HospitalException(outside + " upcoming appointment(s) would fall "
                     + "outside the new schedule. Reschedule them first.");
         }
 
@@ -86,7 +88,7 @@ public class DoctorService {
             if (isUpcoming(a)) upcoming++;
         }
         if (upcoming > 0) {
-            throw new IllegalStateException("This doctor still has " + upcoming
+            throw new HospitalException("This doctor still has " + upcoming
                     + " upcoming appointment(s). Reschedule or cancel them first.");
         }
 
@@ -127,12 +129,12 @@ public class DoctorService {
     public void renameDepartment(int departmentId, String newName) {
         Department department = getDepartment(departmentId);
         if (newName == null || newName.isBlank()) {
-            throw new IllegalArgumentException("Department name is required");
+            throw new ValidationException("Department name is required");
         }
 
         Department sameName = departments.getDepartmentByName(newName);
         if (sameName != null && sameName.getId() != departmentId) {
-            throw new IllegalArgumentException("This department already exists");
+            throw new ValidationException("This department already exists");
         }
 
         department.setName(newName);
@@ -146,13 +148,13 @@ public class DoctorService {
     // ---------- helpers ----------
     private Doctor get(int doctorId) {
         Doctor doctor = doctors.getById(doctorId);
-        if (doctor == null) throw new IllegalArgumentException("Doctor not found");
+        if (doctor == null) throw new HospitalException("Doctor not found");
         return doctor;
     }
 
     private Department getDepartment(int departmentId) {
         Department department = departments.getById(departmentId);
-        if (department == null) throw new IllegalArgumentException("Department not found");
+        if (department == null) throw new HospitalException("Department not found");
         return department;
     }
 

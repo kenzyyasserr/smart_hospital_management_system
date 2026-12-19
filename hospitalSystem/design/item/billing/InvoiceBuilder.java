@@ -1,4 +1,5 @@
 package design.item.billing;
+import exception.HospitalException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public class InvoiceBuilder {
 
     public Invoice build() {
         if (items.isEmpty()) {
-            throw new IllegalStateException("An invoice needs at least one item");
+            throw new HospitalException("An invoice needs at least one item");
         }
         Invoice invoice = new Invoice(invoiceId, patientId, consultationId, type, date, discountPercent);
         for (InvoiceItem item : items) {

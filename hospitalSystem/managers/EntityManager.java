@@ -26,6 +26,18 @@ public abstract class EntityManager<T extends Entity> {
         return List.copyOf(items);
     }
 
+    // adds the item and saves; if saving fails the item is taken out again,
+    // so memory never holds something the file does not
+    protected void addAndSave(T item) {
+        items.add(item);
+        try {
+            save();
+        } catch (RuntimeException e) {
+            items.remove(item);
+            throw e;
+        }
+    }
+
     // every manager saves to its own file
     public abstract void save();
 }

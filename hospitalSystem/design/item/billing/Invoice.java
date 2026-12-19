@@ -1,4 +1,6 @@
 package design.item.billing;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.Entity;
 import java.util.ArrayList;
@@ -17,7 +19,7 @@ public class Invoice extends Entity {
     public Invoice(int id, int patientId, int consultationId, InvoiceType type,
                 LocalDate date, double discountPercent) {
         super(id);
-        if (type == null) throw new IllegalArgumentException("Invoice type required");
+        if (type == null) throw new ValidationException("Invoice type required");
         this.patientId = patientId;
         this.consultationId = consultationId;
         this.type = type;
@@ -44,7 +46,7 @@ public class Invoice extends Entity {
 
     public void setDiscountPercent(double d) {
         if (d<0 || d>100) {
-            throw new IllegalArgumentException("Discount must be between 0 and 100");
+            throw new ValidationException("Discount must be between 0 and 100");
         }
         this.discountPercent = d;
     }
@@ -84,13 +86,20 @@ public class Invoice extends Entity {
         return getBalance() <= 0.001; 
     }
 
+    // UNPAID -> PARTIALLY_PAID -> PAID, worked out from the payments so it can never disagree with them
+    public InvoiceStatus getStatus() {
+        if (isPaid()) return InvoiceStatus.PAID;
+        if (getAmountPaid() > 0) return InvoiceStatus.PARTIALLY_PAID;
+        return InvoiceStatus.UNPAID;
+    }
+
     // *****payments*****
     public void addPayment(Payment p) {
         if (isPaid()) {
-            throw new IllegalArgumentException("Invoice is already fully paid");
+            throw new HospitalException("Invoice is already fully paid");
         }
         if (p.getAmount() > getBalance() + 0.001) {
-            throw new IllegalArgumentException("Payment exceeds remaining balance");
+            throw new ValidationException("Payment exceeds remaining balance");
         }
         payments.add(p);
     }

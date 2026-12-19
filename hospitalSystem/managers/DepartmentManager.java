@@ -1,4 +1,6 @@
 package managers;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.department.Department;
 import fileHandling.DepartmentFileHandler;
@@ -30,13 +32,12 @@ public class DepartmentManager extends EntityManager<Department>{
     }
 
     public void addDepartment(Department department) {
-        if (department == null) throw new IllegalArgumentException("Department required");
+        if (department == null) throw new ValidationException("Department required");
         if (getById(department.getId()) != null)
-            throw new IllegalArgumentException("Department ID already exists");
+            throw new HospitalException("Department ID already exists");
         if (getDepartmentByName(department.getName()) != null)
-            throw new IllegalArgumentException("This department already exists");
-        items.add(department);
-        save();
+            throw new ValidationException("This department already exists");
+        addAndSave(department);
     }
 
     public Department getDepartmentByName(String name) {

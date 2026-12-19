@@ -1,4 +1,5 @@
 package design.department;
+import exception.ValidationException;
 import design.Entity;
 
 public class Department extends Entity {
@@ -13,7 +14,7 @@ public class Department extends Entity {
 
     public void setName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Department name is required");
+            throw new ValidationException("Department name is required");
         }
         this.name = name.trim();
     }

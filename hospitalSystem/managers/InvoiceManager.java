@@ -1,4 +1,6 @@
 package managers;
+import exception.HospitalException;
+import exception.ValidationException;
 import design.item.billing.*;
 import fileHandling.InvoiceFileHandler;
 import java.util.ArrayList;
@@ -38,11 +40,10 @@ public class InvoiceManager extends EntityManager<Invoice> {
     }
 
     public void addInvoice(Invoice invoice) {
-        if (invoice == null) throw new IllegalArgumentException("Invoice required");
+        if (invoice == null) throw new ValidationException("Invoice required");
         if (getById(invoice.getId()) != null)
-            throw new IllegalArgumentException("Invoice ID already exists");
-        items.add(invoice);
-        save();
+            throw new HospitalException("Invoice ID already exists");
+        addAndSave(invoice);
     }
 
     public List<Invoice> getInvoicesByPatient(int patientId) {

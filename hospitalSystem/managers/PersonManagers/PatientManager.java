@@ -1,4 +1,6 @@
 package managers.PersonManagers;
+import exception.HospitalException;
+import exception.ValidationException;
 import design.person.Patient;
 import fileHandling.PersonFileHandlers.PatientFileHandler;
 import managers.EntityManager;
@@ -20,13 +22,12 @@ public class PatientManager extends EntityManager<Patient>{
     }
 
     public void addPatient(Patient patient) {
-        if (patient == null) throw new IllegalArgumentException("Patient required");
+        if (patient == null) throw new ValidationException("Patient required");
         if (getById(patient.getId()) != null)
-            throw new IllegalArgumentException("Patient ID already exists");
+            throw new HospitalException("Patient ID already exists");
         if (isDuplicate(patient))
-            throw new IllegalArgumentException("This patient is already registered");
-        items.add(patient);
-        save();
+            throw new ValidationException("This patient is already registered");
+        addAndSave(patient);
     }
 
     // search by part of the name (ignores upper/lower case)

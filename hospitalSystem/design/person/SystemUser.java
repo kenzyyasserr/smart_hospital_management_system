@@ -1,4 +1,5 @@
 package design.person;
+import exception.ValidationException;
 
 public abstract class SystemUser extends Person {
     private String username;
@@ -33,10 +34,10 @@ public abstract class SystemUser extends Person {
     // commas and line breaks would break the saved file
     private static void checkValid(String value, String field) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(field + " is required");
+            throw new ValidationException(field + " is required");
         }
         if (value.contains(",") || value.contains("\n") || value.contains("\r")) {
-            throw new IllegalArgumentException(field + " cannot contain commas or line breaks");
+            throw new ValidationException(field + " cannot contain commas or line breaks");
         }
     }
 }

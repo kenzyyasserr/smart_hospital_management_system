@@ -1,4 +1,7 @@
 package services;
+import exception.HospitalException;
+import exception.UnauthorizedException;
+import exception.ValidationException;
 
 import design.person.Role;
 import design.person.*;
@@ -12,20 +15,20 @@ public class UserService {
     // ---------- login ----------
     public SystemUser login(String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isEmpty()) {
-            throw new IllegalArgumentException("Enter your username and password");
+            throw new ValidationException("Enter your username and password");
         }
 
         SystemUser user = findByUsername(username);
 
         // same message for "no such user" and "wrong password", so nobody can guess usernames
         if (user == null || !user.checkPassword(password)) {
-            throw new IllegalArgumentException("Invalid username or password");
+            throw new UnauthorizedException("Invalid username or password");
         }
 
         if (user instanceof Doctor) {
             Doctor doctor = (Doctor) user;
             if (!doctor.isActive()) {
-                throw new IllegalStateException("This account has been deactivated");
+                throw new UnauthorizedException("This account has been deactivated");
             }
         }
         return user;
@@ -36,10 +39,10 @@ public class UserService {
     public SystemUser createStaff(Role role, String name, String phone,
                                   String username, String password) {
         if (role == Role.DOCTOR) {
-            throw new IllegalArgumentException("Doctors are added from the doctor screen");
+            throw new ValidationException("Doctors are added from the doctor screen");
         }
         if (isUsernameTaken(username)) {
-            throw new IllegalArgumentException("Username already taken");
+            throw new ValidationException("Username already taken");
         }
 
         int id = staff.nextId();
@@ -48,7 +51,7 @@ public class UserService {
             case RECEPTIONIST  -> new Receptionist(id, name, phone, username, password);
             case PHARMACIST    -> new Pharmacist(id, name, phone, username, password);
             case ACCOUNTANT    -> new Accountant(id, name, phone, username, password);
-            default -> throw new IllegalArgumentException("Unknown role");
+            default -> throw new ValidationException("Unknown role");
         };
 
         staff.addStaff(user);
@@ -57,7 +60,7 @@ public class UserService {
 
     public void updateStaff(int staffId, String name, String phone) {
         SystemUser user = staff.getById(staffId);
-        if (user == null) throw new IllegalArgumentException("Staff member not found");
+        if (user == null) throw new HospitalException("Staff member not found");
         user.setName(name);
         user.setPhone(phone);
         staff.save();
@@ -71,7 +74,7 @@ public class UserService {
     // a user changing their own password
     public void changePassword(SystemUser user, String oldPassword, String newPassword) {
         if (!user.checkPassword(oldPassword)) {
-            throw new IllegalArgumentException("The current password is wrong");
+            throw new UnauthorizedException("The current password is wrong");
         }
         user.setPassword(newPassword);
         saveFor(user);
@@ -80,7 +83,7 @@ public class UserService {
     // an administrator setting a new password for someone who forgot theirs
     public void resetPassword(String username, String newPassword) {
         SystemUser user = findByUsername(username);
-        if (user == null) throw new IllegalArgumentException("User not found");
+        if (user == null) throw new HospitalException("User not found");
         user.setPassword(newPassword);
         saveFor(user);
     }
@@ -97,7 +100,7 @@ public class UserService {
 
     public void requireRole(SystemUser user, Role... allowed) {
         if (!hasRole(user, allowed)) {
-            throw new SecurityException("You do not have permission to do this");
+            throw new UnauthorizedException();
         }
     }
 

@@ -1,4 +1,5 @@
 package design.item.billing;
+import exception.ValidationException;
 import java.time.LocalDate;
 
 import design.Entity;
@@ -12,7 +13,7 @@ public class Payment extends Entity {
     public Payment(int id, int invoiceId, double amount, String method, LocalDate date) {
         super(id);
         if (amount <= 0) {
-            throw new IllegalArgumentException("Payment amount must be positive");
+            throw new ValidationException("Payment amount must be positive");
         }
         this.invoiceId = invoiceId;
         this.amount = amount;

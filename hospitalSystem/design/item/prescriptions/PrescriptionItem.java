@@ -1,4 +1,6 @@
 package design.item.prescriptions;
+import exception.HospitalException;
+import exception.ValidationException;
 import design.Entity;
 
 public class PrescriptionItem extends Entity {
@@ -30,10 +32,10 @@ public class PrescriptionItem extends Entity {
         super(id);
         if (dosage == null || dosage.isBlank() || frequency == null || frequency.isBlank()
                 || duration == null || duration.isBlank())
-            throw new IllegalArgumentException("Dosage, frequency and duration are required");
-        if (quantity <= 0) throw new IllegalArgumentException("Quantity must be positive");
+            throw new ValidationException("Dosage, frequency and duration are required");
+        if (quantity <= 0) throw new ValidationException("Quantity must be positive");
         if (dispensedQuantity < 0 || dispensedQuantity > quantity)
-            throw new IllegalArgumentException("Invalid dispensed quantity");
+            throw new ValidationException("Invalid dispensed quantity");
         this.prescriptionId = prescriptionId;
         this.medicationId = medicationId;
         this.dosage = dosage;
@@ -64,9 +66,9 @@ public class PrescriptionItem extends Entity {
     }
 
     public void dispense(int qty) {
-        if (!isPending()) throw new IllegalStateException("Item is already closed");
+        if (!isPending()) throw new HospitalException("Item is already closed");
         if (qty <= 0 || qty > getRemainingQuantity())
-            throw new IllegalArgumentException("Invalid dispense quantity");
+            throw new ValidationException("Invalid dispense quantity");
         dispensedQuantity += qty;
         status = (dispensedQuantity == quantity)
                 ? PrescriptionItemStatus.FILLED
@@ -75,9 +77,9 @@ public class PrescriptionItem extends Entity {
 
     /** Refuses whatever hasn't been dispensed yet. */
     public void reject(String reason) {
-        if (!isPending()) throw new IllegalStateException("Item is already closed");
+        if (!isPending()) throw new HospitalException("Item is already closed");
         if (reason == null || reason.isBlank())
-            throw new IllegalArgumentException("Reason required");
+            throw new ValidationException("Reason required");
         rejectionReason = reason;
         status = PrescriptionItemStatus.REJECTED;
     }

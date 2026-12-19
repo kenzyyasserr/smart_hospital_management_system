@@ -1,4 +1,6 @@
 package managers;
+import exception.HospitalException;
+import exception.ValidationException;
 
 import design.item.prescriptions.*;
 import fileHandling.PrescriptionFileHandler;
@@ -30,11 +32,10 @@ public class PrescriptionManager extends EntityManager<Prescription>{
     }
 
     public void addPrescription(Prescription prescription) {
-        if (prescription == null) throw new IllegalArgumentException("Prescription required");
+        if (prescription == null) throw new ValidationException("Prescription required");
         if (getById(prescription.getId()) != null)
-            throw new IllegalArgumentException("Prescription ID already exists");
-        items.add(prescription);
-        save();
+            throw new HospitalException("Prescription ID already exists");
+        addAndSave(prescription);
     }
 
     public List<Prescription> getPendingPrescriptions() {
