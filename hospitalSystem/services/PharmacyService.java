@@ -111,6 +111,9 @@ public class PharmacyService {
         }
         return result;
     }
+    public Medication getMedication(int id) {
+        return medications.getById(id);   // null if it doesn't exist
+    }
 
     // ---------- helpers ----------
     private Prescription getPrescription(int id) {

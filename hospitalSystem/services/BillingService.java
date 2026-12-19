@@ -8,7 +8,7 @@ import managers.*;
 import java.time.LocalDate;
 import java.util.List;
 
-public class BillingService {
+public class BillingService implements BillingOperations{
     private final InvoiceManager invoices = InvoiceManager.getInstance();
     private final ConsultationManager consultations = ConsultationManager.getInstance();
     private final DoctorManager doctors = DoctorManager.getInstance();
