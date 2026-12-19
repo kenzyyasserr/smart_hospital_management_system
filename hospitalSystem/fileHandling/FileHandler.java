@@ -41,7 +41,6 @@ public class FileHandler {
     }
 
     // turns one saved line into an object; a damaged line becomes a clear PersistenceException
-    // instead of a NumberFormatException / DateTimeParseException deep inside a manager
     public static <T> T parse(String filePath, String line, Function<String, T> parser) {
         try {
             return parser.apply(line);
