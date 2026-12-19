@@ -1,7 +1,5 @@
 package facade;
 
-import design.queue.*;
-import design.person.Role;
 import design.department.Department;
 import design.item.appointments.Appointment;
 import design.item.billing.Invoice;
@@ -14,12 +12,13 @@ import design.item.prescriptions.Prescription;
 import design.item.prescriptions.PrescriptionItem;
 import design.person.Doctor;
 import design.person.Patient;
+import design.person.Role;
 import design.person.SystemUser;
+import design.queue.*;
 import event.EventPublisher;
 import event.EventType;
 import exception.HospitalException;
 import exception.ValidationException;
-import services.*;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -29,6 +28,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import services.*;
 
 // Facade pattern: the GUI talks only to this class.
 // Every operation first checks the logged-in user's role (requireRole), then calls the
@@ -267,6 +267,9 @@ public class HospitalFacade {
             row.token = entry.getTokenLabel();
             row.patientName = patientName(entry.getPatientId());
             row.doctorName = doctorName(entry.getDoctorId());
+            row.patientId = entry.getPatientId();
+            row.doctorId = entry.getDoctorId();
+            row.appointmentId = entry.getAppointmentId();
             row.priority = entry.isPriority();
             row.status = entry.getStatus();
 
@@ -549,6 +552,8 @@ public class HospitalFacade {
             row.time = a.getTime();
             row.patientName = patientName(a.getPatientId());
             row.doctorName = doctorName(a.getDoctorId());
+            row.patientId = a.getPatientId();
+            row.doctorId = a.getDoctorId();
             row.departmentName = departmentName(a.getDoctorId());
             row.status = a.getStatus();
             rows.add(row);
