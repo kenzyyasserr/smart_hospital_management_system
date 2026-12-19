@@ -7,7 +7,7 @@ import design.Entity;
 public class Payment extends Entity {
     private int invoiceId;
     private double amount;
-    private String method;   // "cash", "card", ...
+    private String method; // "cash", "card", ...
     private LocalDate date;
 
     public Payment(int id, int invoiceId, double amount, String method, LocalDate date) {

@@ -16,6 +16,9 @@ public abstract class SystemUser extends Person {
 
     public String getUsername() { return username; }
     public String getPassword() { return password; }   // needed by the file handler
+    
+    // every user is active unless a subclass says otherwise (Doctor can be deactivated)
+    public boolean isActive() { return true; }
 
     public void setUsername(String username) {
         checkValid(username, "Username");

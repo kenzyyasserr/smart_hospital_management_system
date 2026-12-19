@@ -86,7 +86,7 @@ public class Invoice extends Entity {
         return getBalance() <= 0.001; 
     }
 
-    // UNPAID -> PARTIALLY_PAID -> PAID, worked out from the payments so it can never disagree with them
+    // UNPAID -> PARTIALLY_PAID -> PAID
     public InvoiceStatus getStatus() {
         if (isPaid()) return InvoiceStatus.PAID;
         if (getAmountPaid() > 0) return InvoiceStatus.PARTIALLY_PAID;

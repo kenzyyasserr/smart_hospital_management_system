@@ -5,7 +5,7 @@ import design.Entity;
 
 public class InvoiceItem extends Entity {
     private int invoiceId;
-    private String description; // like "Consultation fee", "Paracetamol", "Blood test"
+    private String description; // like "Consultation fee", "Paracetamol"
     private int quantity;
     private double unitPrice;
 

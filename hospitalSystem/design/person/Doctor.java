@@ -38,6 +38,8 @@ public class Doctor extends SystemUser{
     public LocalTime getWorkEnd() { return workEnd; }
     public int getAppointmentMinutes() { return appointmentMinutes; }
     public double getConsultationFee() { return consultationFee; }
+    
+    @Override 
     public boolean isActive() { return active; }
 
     public void setDepartmentId(int departmentId) {

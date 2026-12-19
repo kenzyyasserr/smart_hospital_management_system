@@ -36,7 +36,7 @@ public class BillingService implements BillingOperations{
         return invoice;
     }
 
-    // "...and additional services" (e.g. a test done in our hospital)
+    // (e.g. a test done in our hospital)
     public Invoice createServiceInvoice(int consultationId, String description,
                                         int quantity, double price) {
         Consultation consultation = consultations.getById(consultationId);

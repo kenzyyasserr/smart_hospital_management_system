@@ -5,8 +5,8 @@ public class VitalSigns {
     private final double temperature;
     private final int pulse;
     private final int respiratoryRate;
-    private final int systolic;   // top number of blood pressure
-    private final int diastolic;  // bottom number
+    private final int systolic; // top number of blood pressure
+    private final int diastolic; // bottom number
 
     public VitalSigns(double temperature, int pulse, int respiratoryRate,
                       int systolic, int diastolic) {

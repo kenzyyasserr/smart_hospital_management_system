@@ -2,8 +2,6 @@ package services;
 import exception.HospitalException;
 import exception.UnauthorizedException;
 import exception.ValidationException;
-
-import design.person.Role;
 import design.person.*;
 import managers.PersonManagers.DoctorManager;
 import managers.PersonManagers.StaffManager;
@@ -25,11 +23,8 @@ public class UserService {
             throw new UnauthorizedException("Invalid username or password");
         }
 
-        if (user instanceof Doctor) {
-            Doctor doctor = (Doctor) user;
-            if (!doctor.isActive()) {
-                throw new UnauthorizedException("This account has been deactivated");
-            }
+        if (!user.isActive()) {
+            throw new UnauthorizedException("This account has been deactivated");
         }
         return user;
     }
