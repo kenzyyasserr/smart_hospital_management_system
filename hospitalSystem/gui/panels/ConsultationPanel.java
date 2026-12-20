@@ -212,20 +212,31 @@ public class ConsultationPanel extends BasePanel {
     }
 
     private JPanel prescriptionTab() {
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        // three short rows, so nothing wraps and gets hidden on a normal-sized window
+        JPanel row1 = formRow();
+        row1.add(UiUtils.muted("Medication")); row1.add(medication);
+        row1.add(UiUtils.muted("Qty")); row1.add(quantity);
+        JPanel row2 = formRow();
+        row2.add(UiUtils.muted("Dosage")); row2.add(dosage);
+        row2.add(UiUtils.muted("Frequency")); row2.add(frequency);
+        row2.add(UiUtils.muted("Duration")); row2.add(duration);
+        JPanel row3 = formRow();
+        row3.add(UiUtils.muted("Instructions")); row3.add(rxInstructions);
+        row3.add(addLine); row3.add(removeLine);
+        JPanel form = new JPanel(new GridLayout(3, 1));
         form.setOpaque(false);
-        form.add(UiUtils.muted("Medication")); form.add(medication);
-        form.add(UiUtils.muted("Dosage")); form.add(dosage);
-        form.add(UiUtils.muted("Frequency")); form.add(frequency);
-        form.add(UiUtils.muted("Duration")); form.add(duration);
-        form.add(UiUtils.muted("Qty")); form.add(quantity);
-        form.add(UiUtils.muted("Instructions")); form.add(rxInstructions);
-        form.add(addLine); form.add(removeLine);
+        form.add(row1); form.add(row2); form.add(row3);
         JPanel p = new JPanel(new BorderLayout(0, 10));
         p.setOpaque(false);
         p.add(form, BorderLayout.NORTH);
         p.add(UiUtils.scroll(rxTable), BorderLayout.CENTER);
         return p;
+    }
+
+    private static JPanel formRow() {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        row.setOpaque(false);
+        return row;
     }
 
     private static JPanel labeled(String text, JComponent body) {
@@ -420,6 +431,10 @@ public class ConsultationPanel extends BasePanel {
             problem = UiUtils.messageOf(e);
         }
         if (problem != null) { UiUtils.error(this, problem); return; }
+        if (!UiUtils.blank(dosage.getText()) || !UiUtils.blank(frequency.getText()) || !UiUtils.blank(duration.getText())) {
+            UiUtils.error(this, "You filled in a medication but did not click \"Add to prescription\". Click it, or clear the fields.");
+            return;
+        }
         if (!UiUtils.confirm(this, "Complete the visit? It cannot be edited afterwards.")) return;
 
         int id = current.getId();

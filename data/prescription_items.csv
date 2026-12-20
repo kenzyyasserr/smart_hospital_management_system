@@ -1,4 +1,5 @@
 1,1,1,1 tablet,when needed,5 days,after food,10,10,FILLED,
 2,2,2,1 capsule,three times a day,7 days,after food,14,14,FILLED,
-3,2,1,1 tablet,when feverish,3 days,,6,3,PARTIALLY_FILLED,
+3,2,1,1 tablet,when feverish,3 days,,6,6,FILLED,
 4,3,7,thin layer,twice a day,10 days,on the rash only,1,0,PENDING,
+5,4,1,500mg,once,evening,after food,2,2,FILLED,
